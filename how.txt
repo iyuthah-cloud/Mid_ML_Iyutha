@@ -1,0 +1,118 @@
+# 🚀 Panduan Menjalankan Program IoT Vulnerability Detection
+
+Ikuti langkah-langkah di bawah ini untuk menjalankan seluruh komponen proyek Machine Learning ini.
+
+## 1. Persiapan Lingkungan (Environment)
+Masuk ke folder proyek terlebih dahulu:
+
+Pastikan Python dan pip bisa dipakai:
+```bash
+python3 --version
+python3 -m pip --version
+```
+
+Instal semua pustaka yang diperlukan:
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+Jika Anda ingin lebih aman (disarankan), buat virtual environment:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+```
+
+Troubleshooting:
+- Jika error `pip: command not found`, gunakan `python3 -m pip ...`
+- Jika error permission, jalankan:
+  ```bash
+  python3 -m pip install --user -r requirements.txt
+  ```
+- Jika library bentrok, coba:
+  ```bash
+  python3 -m pip install --upgrade pip
+  python3 -m pip install --upgrade -r requirements.txt
+  ```
+
+## 2. Pelatihan Model (Training)
+Anda memiliki dua pilihan untuk melakukan pelatihan model:
+
+### A. Melalui Jupyter Notebook (Lokal/IDE)
+1. Buka file **tugas.ipynb**.
+2. Jalankan semua sel (Run All).
+3. Notebook ini akan mengunduh dataset, melakukan EDA, dan menyimpan model terbaik ke file `pipeline_terbaik.pkl`.
+
+Troubleshooting (Notebook Lokal):
+- Jika error download dataset (misalnya 403), lakukan salah satu:
+  - Jalankan ulang sel download (kadang server menolak sementara).
+  - Unduh manual dari URL dataset di notebook, lalu taruh file `Preprocessed_Balanced_dataset.csv` di folder proyek ini.
+  - Pastikan nama file sama persis: `Preprocessed_Balanced_dataset.csv`
+- Jika runtime lama:
+  - Gunakan sampling yang sudah ada di notebook (mode cepat).
+  - Hindari metode Wrapper (RFE) bila sangat lambat.
+- Jika error `FileNotFoundError: Preprocessed_Balanced_dataset.csv`:
+  - Pastikan file ada di folder kerja (cek dengan `ls -lh`)
+  - Atau jalankan ulang sel download sampai berhasil
+
+### B. Melalui Google Colab (Disarankan untuk Training Berat)
+1. Unggah file **tugas-train.ipynb** ke Google Colab.
+2. Jalankan sel mount Google Drive (paling atas).
+3. Jalankan semua sel. Notebook ini sudah dioptimasi untuk menangani dataset besar dan akan menyimpan model langsung ke Google Drive Anda.
+
+Troubleshooting (Google Colab):
+- Jika error download dataset `Status code: 403`:
+  - Coba jalankan ulang sel download.
+  - Jika tetap 403: unduh dataset manual dari link, lalu upload ke Colab (panel Files), pastikan namanya `Preprocessed_Balanced_dataset.csv`.
+- Jika RAM Colab habis / crash:
+  - Pastikan Anda memakai opsi “ambil setengah dataset (50%)” atau sampling di notebook.
+  - Restart runtime, lalu jalankan ulang dari awal.
+- Jika file model tidak muncul:
+  - Cari `pipeline_terbaik.pkl` di folder runtime Colab atau folder Drive yang dipakai.
+
+
+## 3. Menjalankan Dashboard Interaktif (Streamlit)
+Setelah Anda memiliki file `pipeline_terbaik.pkl` di direktori utama, jalankan perintah berikut:
+```bash
+python3 -m streamlit run app.py
+```
+Aplikasi akan terbuka di browser Anda (biasanya di `http://localhost:8501`). Anda dapat mengunggah file `sample_test.csv` untuk mencoba fitur prediksi.
+Troubleshooting (Streamlit):
+- Jika error `Model 'pipeline_terbaik.pkl' tidak ditemukan`:
+  - Jalankan training (bagian 2) sampai menghasilkan `pipeline_terbaik.pkl`
+  - Pastikan file berada di folder yang sama dengan `app.py`
+- Jika error port `8501 is already in use`:
+  ```bash
+  python3 -m streamlit run app.py --server.port 8502
+  ```
+- Jika aplikasi blank / error setelah edit `app.py`:
+  - Simpan file lalu refresh browser
+  - Stop Streamlit (Ctrl+C) lalu jalankan lagi
+- Jika error saat upload CSV (kolom tidak cocok):
+  - File CSV yang diupload harus memiliki kolom fitur yang sama seperti saat training.
+  - Cara aman: gunakan CSV yang berasal dari dataset yang sama (hasil preprocessing notebook).
+
+
+## 4. Tracking Eksperimen (MLflow)
+Untuk mencatat hasil eksperimen dan metrik model ke MLflow:
+```bash
+python mlflow.py
+```
+Troubleshooting (MLflow):
+- Jika error `ModuleNotFoundError: mlflow`:
+  ```bash
+  python3 -m pip install mlflow
+  ```
+- Jika dataset tidak ditemukan:
+  - Pastikan `Preprocessed_Balanced_dataset.csv` ada, atau ubah script agar membaca dataset dari path yang benar
+
+
+## 5. File Penting dalam Proyek
+- **tugas.ipynb**: Notebook eksplorasi cepat (Ultra Fast Mode).
+- **tugas-train.ipynb**: Notebook training lengkap untuk Google Colab.
+- **app.py**: Script antarmuka Dashboard Streamlit.
+- **mlflow.py**: Script untuk tracking eksperimen.
+- **pipeline_terbaik.pkl**: File model hasil training (Wajib ada untuk menjalankan app.py).
+- **sample_test.csv**: Data contoh untuk pengujian aplikasi.
+
+---
